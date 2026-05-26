@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIMO Shadow Studio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 30px;
+            color: #e6e6e6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(30, 30, 50, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        header {
+            background: linear-gradient(90deg, #0f3460, #533483, #e94560);
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 3rem;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 40px;
+            padding: 40px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .control-group {
+            background: rgba(40, 40, 70, 0.8);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 12px;
+            color: #a0a0ff;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .slider-group {
+            margin-bottom: 20px;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #e94560;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+            transition: all 0.3s;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.8);
+        }
+        
+        .value-display {
+            min-width: 60px;
+            text-align: right;
+            color: #e94560;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        input[type="color"] {
+            width: 100%;
+            height: 50px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: transparent;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .shadow-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .shadow-btn {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e6e6e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .shadow-btn:hover {
+            background: rgba(233, 69, 96, 0.2);
+            border-color: #e94560;
+            transform: translateY(-2px);
+        }
+        
+        .preview-section {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .preview-container {
+            background: #0a0a1a;
+            border-radius: 15px;
+            padding: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5);
+        }
+        
+        .shadow-preview {
+            width: 250px;
+            height: 250px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            transition: all 0.5s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .css-output {
+            background: rgba(20, 20, 40, 0.9);
+            color: #a0a0ff;
+            padding: 25px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .css-output pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e6e6e6;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 8px 15px;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: #ff6b8a;
+            transform: scale(1.05);
+        }
+        
+        .footer {
+            background: rgba(15, 15, 35, 0.9);
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 1000px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .preview-container {
+                padding: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌑 MIMO Shadow Studio</h1>
+            <div class="subtitle">Design Beautiful CSS Box Shadows with Live Preview</div>
+        </header>
+        
+        <div class="content">
+            <div class="controls">
+                <div class="control-group">
+                    <label>Shadow Position</label>
+                    <div class="slider-group">
+                        <div>Horizontal Offset</div>
+                        <div class="slider-container">
+                            <input type="range" id="hOffset" min="-50" max="50" value="10">
+                            <div class="value-display" id="hOffsetValue">10px</div>
+                        </div>
+                    </div>
+                    <div class="slider-group">
+                        <div>Vertical Offset</div>
+                        <div class="slider-container">
+                            <input type="range" id="vOffset" min="-50" max="50" value="10">
+                            <div class="value-display" id="vOffsetValue">10px</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label>Shadow Properties</label>
+                    <div class="slider-group">
+                        <div>Blur Radius</div>
+                        <div class="slider-container">
+                            <input type="range" id="blurRadius" min="0" max="100" value="30">
+                            <div class="value-display" id="blurRadiusValue">30px</div>
+                        </div>
+                    </div>
+                    <div class="slider-group">
+                        <div>Spread Radius</div>
+                        <div class="slider-container">
+                            <input type="range" id="spreadRadius" min="-50" max="50" value="0">
+                            <div class="value-display" id="spreadRadiusValue">0px</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label>Shadow Color</label>
+                    <input type="color" id="shadowColor" value="rgba(0, 0, 0, 0.5)">
+                    <div class="slider-group" style="margin-top: 20px;">
+                        <div>Opacity</div>
+                        <div class="slider-container">
+                            <input type="range" id="shadowOpacity" min="0" max="100" value="50">
+                            <div class="value-display" id="shadowOpacityValue">50%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label>Shadow Presets</label>
+                    <div class="shadow-buttons">
+                        <button class="shadow-btn" data-preset="soft">Soft Shadow</button>
+                        <button class="shadow-btn" data-preset="hard">Hard Shadow</button>
+                        <button class="shadow-btn" data-preset="glow">Neon Glow</button>
+                        <button class="shadow-btn" data-preset="inset">Inset Shadow</button>
+                        <button class="shadow-btn" data-preset="floating">Floating</button>
+                        <button class="shadow-btn" data-preset="layered">Layered</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <div class="preview-container">
+                    <div class="shadow-preview" id="shadowPreview">
+                        Shadow Preview
+                    </div>
+                </div>
+                
+                <div class="css-output">
+                    <button class="copy-btn" id="copyBtn">Copy CSS</button>
+                    <pre id="cssCode">box-shadow: 10px 10px 30px 0px rgba(0, 0, 0, 0.5);</pre>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>MIMO-SHADOW-STUDIO // CSS Box Shadow Designer // Built with HTML, CSS & JavaScript</p>
+        </div>
+    </div>
+
+    <script>
+        // Elements
+        const hOffset = document.getElementById('hOffset');
+        const vOffset = document.getElementById('vOffset');
+        const blurRadius = document.getElementById('blurRadius');
+        const spreadRadius = document.getElementById('spreadRadius');
+        const shadowColor = document.getElementById('shadowColor');
+        const shadowOpacity = document.getElementById('shadowOpacity');
+        
+        // Value displays
+        const hOffsetValue = document.getElementById('hOffsetValue');
+        const vOffsetValue = document.getElementById('vOffsetValue');
+        const blurRadiusValue = document.getElementById('blurRadiusValue');
+        const spreadRadiusValue = document.getElementById('spreadRadiusValue');
+        const shadowOpacityValue = document.getElementById('shadowOpacityValue');
+        
+        // Update functions
+        function updateShadow() {
+            const h = hOffset.value;
+            const v = vOffset.value;
+            const blur = blurRadius.value;
+            const spread = spreadRadius.value;
+            const opacity = shadowOpacity.value / 100;
+            
+            // Get base color from color picker and apply opacity
+            const color = shadowColor.value;
+            const rgb = hexToRgb(color);
+            const rgbaColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${opacity})`;
+            
+            const shadowValue = `${h}px ${v}px ${blur}px ${spread}px ${rgbaColor}`;
+            
+            const preview = document.getElementById('shadowPreview');
+            preview.style.boxShadow = shadowValue;
+            
+            const cssCode = document.getElementById('cssCode');
+            cssCode.textContent = `box-shadow: ${shadowValue};`;
+            
+            // Update value displays
+            hOffsetValue.textContent = `${h}px`;
+            vOffsetValue.textContent = `${v}px`;
+            blurRadiusValue.textContent = `${blur}px`;
+            spreadRadiusValue.textContent = `${spread}px`;
+            shadowOpacityValue.textContent = `${shadowOpacity.value}%`;
+        }
+        
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : { r: 0, g: 0, b: 0 };
+        }
+        
+        // Event listeners
+        [hOffset, vOffset, blurRadius, spreadRadius, shadowOpacity].forEach(slider => {
+            slider.addEventListener('input', updateShadow);
+        });
+        
+        shadowColor.addEventListener('input', updateShadow);
+        
+        // Preset buttons
+        document.querySelectorAll('.shadow-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const preset = this.dataset.preset;
+                
+                switch(preset) {
+                    case 'soft':
+                        hOffset.value = 0;
+                        vOffset.value = 10;
+                        blurRadius.value = 30;
+                        spreadRadius.value = -5;
+                        shadowOpacity.value = 20;
+                        break;
+                    case 'hard':
+                        hOffset.value = 10;
+                        vOffset.value = 10;
+                        blurRadius.value = 0;
+                        spreadRadius.value = 0;
+                        shadowOpacity.value = 100;
+                        break;
+                    case 'glow':
+                        hOffset.value = 0;
+                        vOffset.value = 0;
+                        blurRadius.value = 30;
+                        spreadRadius.value = 10;
+                        shadowColor.value = '#e94560';
+                        shadowOpacity.value = 70;
+                        break;
+                    case 'inset':
+                        hOffset.value = 0;
+                        vOffset.value = 0;
+                        blurRadius.value = 20;
+                        spreadRadius.value = 0;
+                        shadowOpacity.value = 50;
+                        // Note: inset would require additional CSS
+                        break;
+                    case 'floating':
+                        hOffset.value = 0;
+                        vOffset.value = 20;
+                        blurRadius.value = 40;
+                        spreadRadius.value = -10;
+                        shadowOpacity.value = 30;
+                        break;
+                    case 'layered':
+                        hOffset.value = 0;
+                        vOffset.value = 10;
+                        blurRadius.value = 20;
+                        spreadRadius.value = -5;
+                        shadowOpacity.value = 40;
+                        break;
+                }
+                
+                updateShadow();
+            });
+        });
+        
+        // Copy button
+        document.getElementById('copyBtn').addEventListener('click', function() {
+            const cssCode = document.getElementById('cssCode').textContent;
+            navigator.clipboard.writeText(cssCode).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy CSS', 2000);
+            });
+        });
+        
+        // Initial shadow update
+        updateShadow();
+    </script>
+</body>
+</html>
